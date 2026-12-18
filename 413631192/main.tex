@@ -1,0 +1,191 @@
+% !TEX program = xelatex
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setCJKmainfont[AutoFakeBold=2,AutoFakeSlant=0.2]{標楷體}
+\setCJKsansfont[AutoFakeBold=2]{微軟正黑體}
+\setmainfont{Times New Roman}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+
+\usepackage[top=2cm,bottom=2cm,left=1.7cm,right=1.7cm]{geometry}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{tocloft}
+\usepackage{float}
+
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{專業排版與設計期末報告}
+\fancyhead[R]{智慧冰箱}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{15pt}
+
+\titleformat{\section}{\Large\bfseries}{第~\arabic{section} 節}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries}{\arabic{section}.\arabic{subsection}}{0.8em}{}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{blue}\bfseries,
+  commentstyle=\color{green!50!black},
+  stringstyle=\color{red!70!black},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=6pt,
+  frame=single,
+  breaklines=true,
+  tabsize=2,
+  captionpos=b
+}
+
+\renewcommand{\contentsname}{目 錄}
+\renewcommand{\figurename}{圖}
+\renewcommand{\tablename}{表}
+\renewcommand{\refname}{參考文獻}
+
+\begin{document}
+
+\begin{center}
+\Large\textbf{智慧冰箱：結合物聯網、影像辨識與資料分析的智慧庫存管理系統}\\[6pt]
+\normalsize
+\textbf{潘柏勳}$^{1}$、\textbf{許伯綱}$^{2}$\\[4pt]
+$^{1}$淡江大學資訊管理學系；413631192@o365.yku.edu.tw\\
+$^{2}$淡江大學資訊管理學系；413630020@o365.tku.edu.tw
+\end{center}
+
+\begin{center}
+\small
+\textbf{摘要：} 本文以智慧冰箱專題為例，說明將感測器、影像辨識、雲端資料庫與行動介面整合為智慧庫存管理系統的方法。研究重點包括食材資料建模、到期日提醒、低庫存通知、消費者行為分析及隱私保護。透過使用者情境分析與系統架構設計，本文提出可維護、可擴充且易於操作的處理流程。實驗性介面與資料表設計可協助使用者降低食材浪費，提高採購效率。\\[4pt]
+\textbf{關鍵詞：} 智慧冰箱；物聯網；影像辨識；庫存管理；資料分析
+\end{center}
+
+\section{研究背景與動機}
+現代家庭的冰箱中常放置多種保存期限與保存條件不同的食品。若缺乏系統化紀錄，使用者容易重複購買相近食材，也可能因未注意到期日而造成浪費。智慧冰箱透過感測器、條碼資料、影像辨識與使用者輸入建立即時庫存，並透過通知機制協助用戶做出採購決策。
+
+智慧冰箱並非僅為食材自動盤點的裝置，而是一個連接硬體、雲端平台與行動應用的生活資訊系統。其價值在於將零散資料轉換為可行動的提醒、清單與營養建議。因此，系統設計需要兼顧辨識準確度、資料一致性、使用者體驗與個人隱私。
+
+\subsection{研究目的}
+本文的主要目的包括：（一）建立適合家庭環境的智慧冰箱資料流程；（二）設計食材進出庫、到期提醒與低庫存通知；（三）透過圖表與範例說明系統的技術架構；（四）討論資料品質、資訊安全與未來延伸。
+
+\section{系統需求與使用情境}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lllll}
+\toprule
+時間 & 名稱 & 最新價 & 漲跌 & 漲跌（％）\\
+\midrule
+12/11 & 台積電 & 2,010.00 & -100 & -4.74\\
+12/12 & 台積電 ADR & 330.97 & +6.71 & +2.07\\
+12/12 & 輝達 & 127.530 & +1.96 & +1.56\\
+\bottomrule
+\end{tabular}
+\caption{市場焦點}
+\label{tab:market}
+\end{table}
+
+使用情境包括購物前確認庫存、放入食材時紀錄保存期限、烹飪後扣除數量，以及食品即將到期時發送提醒。系統可依購買日期、剩餘數量與分類標籤產生優先順序；重要或易腐敗的食材會更快出現在提醒清單中。
+
+\section{系統架構與資料流程}
+智慧冰箱分為感測層、邊界運算層、雲端服務層與應用層。感測層負責蒐集開門次數、重量及影像；邊界運算層先做影像預處理與資料驗證；雲端層保存食材、事件與通知；應用層將結果以行動或網頁介面呈現。
+
+影像辨識並不一定直接決定所有結果。系統應保留人工確認流程，特別是在辨識分數低或名稱發生衝突時。這種人機協作可降低誤判造成的庫存異常，並持續收集經使用者修正的資料，以改善後續辨識。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth]{TKU_logo.png}
+\caption{淡江大學校徽（系統識別示意）}
+\label{fig:logo1}
+\end{figure}
+
+資料庫可採用主檔、庫存、事件與通知四類資料表。主檔保存食材類別與一般保存條件；庫存保存單筆數量、進場時間與預計到期日；事件保存使用者操作；通知保存提醒狀態及發送紀錄。
+
+\section{核心功能設計}
+\subsection{食材辨識與庫存更新}
+攝影模組取得影像後，先裁切冰箱內區域，再進行物件偵測及特徵比對。對於條碼完整的商品，優先使用條碼查詢；對於未標示條碼或外觀相似的食材，則結合影像分類與使用者確認。成功辨識後，系統建立或更新庫存紀錄。
+
+\subsection{到期提醒與採購建議}
+系統依保存期限計算剩餘天數，並依食材類別設定提醒門檻。例如乳製品可能提前兩至三天提醒，蔬果則依保存狀態調整。通知會顯示於首頁、行動裝置及購物清單中，避免只以單一通道提醒。
+
+\subsection{資料分析與浪費預防}
+透過歷史消費資料，可分析高頻重複購買、長期未使用及高丟棄率食材。分析結果不應直接替使用者決定購買，而是提供建議並可由使用者調整。對於家庭成員不同的飲食習慣，應允許設定個人偏好與共同庫存範圍。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth]{TKU_logo.png}
+\caption{淡江大學校徽（專題合作與標誌示意）}
+\label{fig:logo2}
+\end{figure}
+
+\section{程式碼範例與自動行號}
+以下程式片段示範到期提醒的基本邏輯。實際系統會透過資料庫與排程服務執行，並依使用者偏好調整提醒時間。
+
+\begin{lstlisting}[language=Python,caption={檢查即將到期的食材}]
+from datetime import date, timedelta
+
+def get_expiring(items, days=3):
+    limit = date.today() + timedelta(days=days)
+    return [item for item in items
+            if item["quantity"] > 0
+            and item["expiry"] <= limit]
+
+items = [{"name": "牛奶", "quantity": 1,
+         "expiry": date.today() + timedelta(days=2)}]
+print(get_expiring(items))
+\end{lstlisting}
+
+程式碼排版使用 \texttt{listings} 套件，行號由編譯器自動產生，左側行號不會與右側論文列同行號混淆。
+
+\section{效能評估與安全性}
+評估指標包括辨識正確率、庫存更新延遲、提醒準確率、使用者修改次數及系統可用率。測試資料應涵盖食材外觀差異、光線變化、冰箱擺放角度及重複商品。不同情境可分別計算效果，避免只以整體平均數據表示成果。
+
+個人資料包含家庭成員習慣、購買紀錄與影像內容，必須採用最小蒐集、存取控制、傳輸加密與資料刪除機制。影像可先在裝置端處理，僅傳輸必要特徵或事件資訊，降低雲端保存敏感影像的風險。
+
+\clearpage
+\section*{附錄 A：測試計畫與驗收指標}
+測試計畫應將功能測試、效能測試、資訊安全測試與使用者體驗測試分開執行。功能測試確認食材新增、庫存扣減、到期提醒與通知紀錄的正確性；效能測試量測影像辨識時間、資料庫查詢時間及通知服務延遲；安全測試確認未授權存取、資料洩漏及影像暫存風險；使用者測試則記錄操作步驟、錯誤率與主觀滿意度。
+
+建議驗收指標包括：辨識準確率達 85\% 以上、庫存更新在五秒內完成、到期提醒準確率達 95\% 以上，以及主要操作可由一般使用者在十步驟內完成。實際門檻應依實驗環境、設備成本與使用情境調整，並公開測試資料來源及例外情況。
+
+\begin{enumerate}[leftmargin=*,itemsep=4pt]
+\item 準備至少三種光線、三種擺放角度及五類常見食材。
+\item 比較條碼辨識、影像辨識與人工確認的正確率與處理時間。
+\item 對低庫存、即將到期、重複食材及未知商品分別設計測試案例。
+\item 記錄系統失敗原因，並依功能、介面、資料與硬體進行分類。
+\item 修正資料模型或辨識流程後，重跑相同測試資料驗證改善效果。
+\end{enumerate}
+
+\clearpage
+\section*{附錄 B：部署與維護建議}
+部署智慧冰箱時，應先以測試環境連接感測器、影像模組與雲端服務，再進行家庭使用測試。資料結構需具備版本欄位，防止系統升級時造成既有紀錄失效。通知設定應提供時間區段、頻率與類別篩選，避免過度通知。
+
+維護流程應包含模型版本紀錄、例外事件紀錄、資料備份、服務健康檢查及使用者意見回饋。影像與個人資料的保存期間應明確告知，並提供刪除、匯出及撤回同意的功能。系統可採用資料分層保存：即時資料保存在裝置或快取；歷史資料則依區域法規與服務需求保留。
+
+未來若增加營養建議或食譜推薦功能，應由可信資料來源提供資訊，並避免對醫療特殊需求作出過度保證。最終決策仍應由使用者確認，系統僅提供參考；此設計有助於維持透明度、降低誤用風險並建立長期信任。
+
+\section{結論與未來工作}
+智慧冰箱可透過感測、辨識與資料分析，協助家庭建立透明、即時且可行動的庫存管理流程。未來可加入營養建議、聲控操作、食譜推薦與跨電商採購介面；但在提升便利性的同時，仍需維持辨識透明度、資料最小化與使用者控制權。
+
+後續研究可將系統部署於實際家庭數週以上，蒐集真實使用行為並分析成效。這能驗證通知頻率是否適當、辨識錯誤是否容易修正，以及是否確實降低浪費與重複採購。
+
+\section*{參考文錄}
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+\item Atzori, L., Iera, A., and Morabito, G., ``The Internet of Things: A Survey,'' Computer Networks, 2010.
+\item Lowe, D. G., ``Distinctive Image Features from Scale-Invariant Keypoints,'' International Journal of Computer Vision, 2004.
+\item 李果正，《大家來學 LATEX》，2024。
+\item Microsoft Azure Documentation, ``IoT Hub and Azure Functions,'' 2025.
+\end{enumerate}
+
+\end{document}
