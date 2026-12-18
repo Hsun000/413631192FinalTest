@@ -13,3 +13,8 @@
 
 # 編輯器暫存檔
 .vscode/
+
+# 繳交與處理暫存
+*.zip
+exam.txt
+TKU_logo.png
