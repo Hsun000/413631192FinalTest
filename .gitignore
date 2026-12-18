@@ -1,0 +1,15 @@
+# LaTeX 暫存與編譯產物
+*.aux
+*.bbl
+*.blg
+*.lof
+*.log
+*.lot
+*.fls
+*.out
+*.synctex.gz
+*.toc
+*.fdb_latexmk
+
+# 編輯器暫存檔
+.vscode/
