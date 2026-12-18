@@ -1,5 +1,5 @@
 % !TEX program = xelatex
-\documentclass[12pt,a4paper]{article}
+\documentclass[10pt,a4paper,twocolumn]{article}
 
 \usepackage{fontspec}
 \usepackage{xeCJK}
@@ -10,7 +10,7 @@
 \XeTeXlinebreaklocale "zh"
 \XeTeXlinebreakskip=0pt plus 1pt
 
-\usepackage[top=2cm,bottom=2cm,left=1.7cm,right=1.7cm]{geometry}
+\usepackage[top=1.8cm,bottom=1.8cm,left=1.5cm,right=1.5cm,columnsep=0.6cm]{geometry}
 \usepackage{graphicx}
 \usepackage{caption}
 \usepackage{booktabs}
@@ -34,8 +34,8 @@
 \fancyfoot[C]{\thepage}
 \setlength{\headheight}{15pt}
 
-\titleformat{\section}{\Large\bfseries}{第~\arabic{section} 節}{0.8em}{}
-\titleformat{\subsection}{\large\bfseries}{\arabic{section}.\arabic{subsection}}{0.8em}{}
+\titleformat{\section}{\large\bfseries}{\arabic{section}.}{0.7em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\arabic{section}.\arabic{subsection}}{0.6em}{}
 
 \lstset{
   basicstyle=\ttfamily\scriptsize,
@@ -58,21 +58,30 @@
 
 \begin{document}
 
+\twocolumn[
 \begin{center}
-\Large\textbf{智慧冰箱：結合物聯網、影像辨識與資料分析的智慧庫存管理系統}\\[6pt]
+{\fontsize{18}{22}\selectfont\bfseries
+智慧冰箱：結合物聯網、影像辨識與資料分析的智慧庫存管理系統}\par\vspace{8pt}
+\large
+\textbf{潘柏勳}$^{1,}$、\textbf{許伯綱}$^{2}$\par\vspace{5pt}
 \normalsize
-\textbf{潘柏勳}$^{1}$、\textbf{許伯綱}$^{2}$\\[4pt]
-$^{1}$淡江大學資訊管理學系；413631192@o365.yku.edu.tw\\
-$^{2}$淡江大學資訊管理學系；413630020@o365.tku.edu.tw
+$^{1}$淡江大學資訊管理學系；413631192@o365.yku.edu.tw\par
+$^{2}$淡江大學資訊管理學系；413630020@o365.tku.edu.tw\par\vspace{7pt}
 \end{center}
 
 \begin{center}
+\begin{minipage}{0.92\textwidth}
 \small
-\textbf{摘要：} 本文以智慧冰箱專題為例，說明如何整合感測器、影像辨識、雲端資料庫與行動介面，建立兼具即時性與可維護性的智慧庫存管理系統。研究重點包括食材資料建模、到期提醒、低庫存通知、消費者行為分析及個人隱私保護。透過使用者情境分析與系統架構設計，本文提出可擴充、易操作且具安全性的處理流程。實驗性介面與資料表設計可協助使用者降低食材浪費、提高採購效率。\\[4pt]
+\textbf{Abstract.} This article presents a smart-refrigerator system that integrates sensors, image recognition, a cloud database, and a mobile interface. The study focuses on inventory modeling, expiration reminders, low-stock notifications, consumption analysis, and privacy protection. The proposed workflow is maintainable, scalable, and user-friendly.\par\vspace{4pt}
+\textbf{摘要：} 本文以智慧冰箱專題為例，說明如何整合感測器、影像辨識、雲端資料庫與行動介面，建立兼具即時性與可維護性的智慧庫存管理系統。研究重點包括食材資料建模、到期提醒、低庫存通知、消費者行動分析及個人隱私保護。\par\vspace{4pt}
+\textbf{Keywords:} smart refrigerator; Internet of Things; image recognition; inventory management; data analysis\quad
 \textbf{關鍵詞：} 智慧冰箱；物聯網；影像辨識；庫存管理；資料分析
+\end{minipage}
 \end{center}
+\vspace{4pt}
+]
 
-\section{研究背景與動機}
+\section{Introduction / 研究背景與動機}
 現代家庭冰箱內通常同時存放保存期限與保存條件皆不同的食品。若缺乏系統化紀錄，使用者容易重複購買相近食材，也可能因疏於確認到期日而造成浪費。智慧冰箱透過感測器、條碼資料、影像辨識及使用者輸入建立即時庫存，並藉由通知機制協助使用者及時安排食材使用與採購。
 
 智慧冰箱並非僅為自動盤點食材的裝置，而是連結硬體、雲端平台與行動應用的生活資訊系統。其核心價值在於將零散資料轉換為可採取行動的提醒、購物清單與營養建議。因此，系統設計需要兼顧美學之外的辨識準確度、資料一致性、使用者體驗與個人隱私。
@@ -84,7 +93,9 @@ $^{2}$淡江大學資訊管理學系；413630020@o365.tku.edu.tw
 
 \begin{table}[H]
 \centering
-\begin{tabular}{lllll}
+\setlength{\tabcolsep}{3pt}
+\small
+\begin{tabular}{p{1.0cm}p{1.6cm}p{1.6cm}p{1.4cm}p{1.4cm}}
 \toprule
 時間 & 名稱 & 最新價 & 漲跌 & 漲跌（％）\\
 \midrule
@@ -224,7 +235,7 @@ print(get_expiring(items))
 \centering
 \small
 \caption{智慧冰箱主要資料表}
-\begin{tabular}{p{2.8cm}p{9.2cm}}
+\begin{tabular}{p{1.8cm}p{3.5cm}p{2.0cm}}
 \toprule
 資料表 &主要欄位與用途\\
 \midrule
@@ -314,8 +325,9 @@ items = [{"expiry": "2026-12-21", "quantity": 1,
 
 \begin{table}[H]
 \centering
+\small
 \caption{建議效能指標與驗收門檻}
-\begin{tabular}{lll}
+\begin{tabular}{p{1.8cm}p{3.5cm}p{2.0cm}}
 \toprule
 指標 &定義 &建議門檻\\
 \midrule
